@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stesen 3 – Permainan Darab</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════════════ */
+:root {
+  --orange:#FF6B2B; --blue:#2B7FFF; --green:#1EC96A;
+  --yellow:#FFD426; --teal:#00C9B1; --purple:#9B59B6;
+  --red:#E74C3C; --pink:#FF6B9D;
+  --bg:#EEF6FF; --dark:#1A1A2E; --card:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  min-height:100vh;
+  padding:0 0 40px;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 5% 5%,#B3E5FC 0%,transparent 35%),
+    radial-gradient(circle at 95% 95%,#C8E6C9 0%,transparent 35%),
+    radial-gradient(circle at 50% 50%,#FFF9C4 0%,transparent 55%);
+}
+
+/* ══════════════════════════════════════════════
+   TOP NAV (section switcher)
+══════════════════════════════════════════════ */
+.top-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:3px solid #EEE;
+  padding:10px 16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  justify-content:center;
+  box-shadow:0 2px 16px rgba(0,0,0,0.08);
+}
+.section-tab{
+  padding:9px 20px;border-radius:22px;border:3px solid transparent;
+  font-family:'Nunito',sans-serif;font-size:0.82rem;font-weight:800;
+  cursor:pointer;transition:all 0.25s;background:#F5F5F5;color:#888;
+}
+.section-tab.active{color:white;transform:scale(1.06);box-shadow:0 4px 14px rgba(0,0,0,0.18);}
+.section-tab.s1.active{background:var(--teal);border-color:var(--teal);}
+.section-tab.s2.active{background:var(--blue);border-color:var(--blue);}
+.section-tab.s3.active{background:var(--purple);border-color:var(--purple);}
+.section-tab:hover:not(.active){border-color:#CCC;color:#555;}
+
+/* music btn in nav */
+.music-btn{
+  background:var(--orange);border:none;border-radius:14px;color:white;
+  padding:8px 14px;font-size:0.8rem;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all 0.2s;
+}
+.music-btn:hover{transform:scale(1.05);}
+.music-wave{display:flex;align-items:center;gap:2px;height:16px;}
+.wave-bar{width:3px;background:white;border-radius:2px;animation:wave 0.8s ease-in-out infinite;}
+.wave-bar:nth-child(1){animation-delay:0s;height:6px;}
+.wave-bar:nth-child(2){animation-delay:0.15s;height:12px;}
+.wave-bar:nth-child(3){animation-delay:0.3s;height:16px;}
+.wave-bar:nth-child(4){animation-delay:0.15s;height:10px;}
+.wave-bar:nth-child(5){animation-delay:0s;height:5px;}
+@keyframes wave{0%,100%{transform:scaleY(0.5)}50%{transform:scaleY(1.2)}}
+.music-wave.paused .wave-bar{animation-play-state:paused;}
+
+/* ══════════════════════════════════════════════
+   SECTION CONTAINERS
+══════════════════════════════════════════════ */
+.section-page{display:none;flex-direction:column;align-items:center;padding:18px 16px 30px;}
+.section-page.active{display:flex;}
+
+/* Section header */
+.sec-header{text-align:center;margin-bottom:18px;width:100%;max-width:560px;}
+.sec-header h1{font-family:'Baloo 2',cursive;font-size:1.7rem;line-height:1.2;}
+.sec-header .sub{font-size:0.85rem;color:#666;margin-top:3px;}
+.sec-badge{
+  display:inline-block;padding:4px 16px;border-radius:12px;
+  font-size:0.78rem;font-weight:800;color:white;margin-top:7px;
+}
+
+/* ══════════════════════════════════════════════
+   SHARED: PHASE DOTS
+══════════════════════════════════════════════ */
+.phases{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;justify-content:center;}
+.phase-dot{
+  padding:5px 14px;border-radius:20px;font-size:0.73rem;font-weight:700;
+  background:#E0E0E0;color:#999;transition:all 0.3s;
+}
+.phase-dot.active{background:var(--orange);color:white;transform:scale(1.08);box-shadow:0 4px 12px rgba(255,107,43,0.4);}
+.phase-dot.done{background:var(--green);color:white;}
+
+/* ══════════════════════════════════════════════
+   SHARED: PLAYER CARDS
+══════════════════════════════════════════════ */
+.player-cards{display:flex;gap:10px;width:100%;max-width:560px;margin-bottom:12px;}
+.player-card{
+  flex:1;border-radius:16px;padding:11px 12px;text-align:center;
+  border:3px solid transparent;transition:all 0.3s;
+  background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.player-card.pa{border-color:var(--blue);}
+.player-card.pb{border-color:var(--green);}
+.player-card.active-p{transform:scale(1.04);box-shadow:0 6px 20px rgba(0,0,0,0.14);}
+.p-emoji{font-size:1.6rem;}
+.p-name{font-weight:800;font-size:0.85rem;margin-top:2px;}
+.pa .p-name{color:var(--blue);} .pb .p-name{color:var(--green);}
+.p-role{font-size:0.68rem;color:#999;margin-top:2px;font-weight:600;}
+.turn-badge{
+  display:inline-block;background:var(--yellow);color:var(--dark);
+  font-size:0.62rem;padding:2px 8px;border-radius:8px;font-weight:800;margin-top:4px;
+}
+
+/* ══════════════════════════════════════════════
+   SHARED: INSTRUCTION BOX
+══════════════════════════════════════════════ */
+.instr-box{
+  background:var(--card);border-radius:16px;padding:14px 18px;
+  margin-bottom:14px;width:100%;max-width:560px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.08);border-left:6px solid var(--orange);
+  min-height:64px;display:flex;align-items:center;gap:12px;
+}
+.instr-box .ibadge{font-size:1.5rem;flex-shrink:0;}
+.instr-box .itext{font-size:0.92rem;color:var(--dark);line-height:1.5;font-weight:600;}
+.instr-box.ia{border-left-color:var(--blue);}
+.instr-box.ib{border-left-color:var(--green);}
+.instr-box.isys{border-left-color:var(--yellow);}
+
+/* ══════════════════════════════════════════════
+   SHARED: COUNTER AREA
+══════════════════════════════════════════════ */
+.counter-area{display:flex;gap:10px;justify-content:center;margin-top:14px;}
+.counter-box{
+  background:#F8F8F8;border-radius:14px;padding:10px 14px;
+  text-align:center;flex:1;border:2px solid #E8E8E8;transition:all 0.3s;
+}
+.counter-box .cnum{
+  font-family:'Baloo 2',cursive;font-size:2rem;font-weight:800;color:var(--dark);line-height:1;
+}
+.counter-box .clbl{font-size:0.68rem;color:#888;font-weight:700;margin-top:2px;}
+.count-flash{animation:cFlash 0.35s ease;}
+@keyframes cFlash{0%{transform:scale(1)}50%{transform:scale(1.4);color:var(--orange)}100%{transform:scale(1)}}
+
+/* ══════════════════════════════════════════════
+   SHARED: EQUATION DISPLAY
+══════════════════════════════════════════════ */
+.eq-display{
+  background:var(--dark);border-radius:18px;padding:18px;
+  text-align:center;width:100%;max-width:560px;margin-bottom:14px;display:none;
+}
+.eq-display.show{display:block;}
+.eq-parts{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
+.eq-part{
+  background:rgba(255,255,255,0.1);border-radius:10px;padding:8px 15px;
+  color:white;font-family:'Baloo 2',cursive;font-size:1.4rem;font-weight:800;
+  border:2px solid rgba(255,255,255,0.2);transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.eq-part.revealed{background:var(--yellow);color:var(--dark);border-color:var(--yellow);transform:scale(1.1);}
+.eq-part.op{background:transparent;border:none;color:rgba(255,255,255,0.4);font-size:1.1rem;}
+.eq-hint{color:rgba(255,255,255,0.65);font-size:0.78rem;margin-top:8px;}
+
+/* ══════════════════════════════════════════════
+   SHARED: BUTTONS
+══════════════════════════════════════════════ */
+.btn-row{display:flex;gap:10px;width:100%;max-width:560px;margin-bottom:12px;}
+.btn{
+  flex:1;padding:14px;border:none;border-radius:14px;
+  font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:800;
+  cursor:pointer;transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn:active{transform:scale(0.95);}
+.btn.bb{background:var(--blue);color:white;box-shadow:0 5px 15px rgba(43,127,255,0.3);}
+.btn.bg{background:var(--green);color:white;box-shadow:0 5px 15px rgba(30,201,106,0.3);}
+.btn.bo{background:var(--orange);color:white;box-shadow:0 5px 15px rgba(255,107,43,0.3);}
+.btn.bt{background:var(--teal);color:white;box-shadow:0 5px 15px rgba(0,201,177,0.3);}
+.btn.bp{background:var(--purple);color:white;box-shadow:0 5px 15px rgba(155,89,182,0.3);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none!important;}
+.btn:not(:disabled):hover{transform:translateY(-2px) scale(1.03);}
+
+/* ══════════════════════════════════════════════
+   SHARED: CELEBRATE
+══════════════════════════════════════════════ */
+.celebrate{display:none;text-align:center;animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+.celebrate.show{display:block;}
+.celebrate .big-e{font-size:3.5rem;}
+.celebrate h2{font-family:'Baloo 2',cursive;font-size:1.4rem;color:var(--orange);margin-top:8px;}
+.celebrate p{color:#555;font-size:0.85rem;margin-top:6px;line-height:1.6;}
+@keyframes popIn{from{transform:scale(0.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+.act-btn{
+  margin-top:12px;padding:13px 28px;color:white;border:none;border-radius:14px;
+  font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:800;cursor:pointer;
+  transition:all 0.2s;box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+.act-btn:hover{transform:translateY(-2px);}
+.act-btn.at{background:var(--teal);}
+.act-btn.ap{background:var(--purple);}
+
+.reset-btn{
+  background:none;border:2px solid #DDD;border-radius:10px;
+  padding:7px 18px;font-size:0.76rem;color:#AAA;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-weight:700;margin-top:8px;transition:all 0.2s;
+}
+.reset-btn:hover{border-color:var(--orange);color:var(--orange);}
+
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bounce{animation:bounce 0.6s ease;}
+
+/* ══════════════════════════════════════════════
+   SECTION 1 – KUMPULAN & AHLI (Itik Bakul)
+══════════════════════════════════════════════ */
+/* Q selector */
+.q-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;justify-content:center;}
+.qtab{
+  padding:9px 20px;border-radius:20px;border:3px solid transparent;
+  font-family:'Nunito',sans-serif;font-size:0.83rem;font-weight:800;
+  cursor:pointer;transition:all 0.25s;background:white;color:#777;
+  box-shadow:0 2px 8px rgba(0,0,0,0.07);
+}
+.qtab.active{background:var(--teal);color:white;border-color:var(--teal);transform:scale(1.07);}
+
+/* Basket grid */
+.basket-area{
+  background:var(--card);border-radius:22px;padding:20px;
+  box-shadow:0 6px 30px rgba(0,0,0,0.09);margin-bottom:16px;
+  width:100%;max-width:560px;
+}
+.area-title{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;
+}
+.area-title span{font-size:0.8rem;font-weight:700;color:#AAA;text-transform:uppercase;letter-spacing:1px;}
+.size-badge{
+  background:var(--teal);color:white;padding:4px 12px;
+  border-radius:10px;font-size:0.76rem;font-weight:800;
+}
+.basket-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;}
+
+/* Individual basket cell — BIG for MBPK */
+.basket-cell{
+  border-radius:20px;background:#F0FFF8;border:4px solid #A8E6CF;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  cursor:pointer;transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  padding:10px 8px 8px;
+  user-select:none;
+  min-width:90px;
+}
+.basket-cell .b-icon{font-size:2.8rem;line-height:1;transition:all 0.2s;}
+.basket-cell .duck-area{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:2px;min-height:28px;margin-top:4px;
+}
+.duck-item{font-size:1.8rem;line-height:1;transition:all 0.2s;}
+.basket-cell .b-lbl{
+  font-size:0.72rem;font-weight:800;color:#80CBC4;margin-top:5px;
+}
+.basket-cell.h-member{background:#DBEAFE;border-color:var(--blue);transform:scale(1.08);box-shadow:0 6px 20px rgba(43,127,255,0.25);}
+.basket-cell.h-member .b-icon{filter:saturate(0.4);}
+.basket-cell.h-group{background:#D1FAE5;border-color:var(--green);transform:scale(1.05);box-shadow:0 6px 20px rgba(30,201,106,0.25);}
+.basket-cell.h-group .b-icon{filter:saturate(1.5);}
+.basket-cell.filled{background:var(--yellow);border-color:#E6B800;}
+.basket-cell.filled .b-icon{filter:saturate(1.2) brightness(0.95);}
+
+/* ══════════════════════════════════════════════
+   SECTION 2 – BARIS & LAJUR (Kerusi Grid)
+══════════════════════════════════════════════ */
+.grid-area{
+  background:var(--card);border-radius:22px;padding:20px;
+  box-shadow:0 6px 30px rgba(0,0,0,0.09);margin-bottom:16px;
+  width:100%;max-width:560px;
+}
+.grid-outer{display:flex;align-items:flex-start;gap:8px;}
+.row-axis{display:flex;flex-direction:column;gap:0;padding-top:4px;}
+.row-axis-lbl{
+  font-size:0.7rem;font-weight:800;color:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+}
+.seat-grid{display:grid;gap:10px;flex:1;}
+.col-axis{display:grid;gap:10px;margin-top:6px;}
+.col-axis-lbl{text-align:center;font-size:0.7rem;font-weight:800;color:var(--green);}
+
+/* Seat cell — big enough for MBPK */
+.seat-cell{
+  border-radius:14px;background:#F0F4FF;border:3px solid #C5CAE9;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  aspect-ratio:1;user-select:none;min-width:56px;
+}
+.seat-cell .s-icon{font-size:2.2rem;line-height:1;}
+.seat-cell.h-row{background:#DBEAFE;border-color:var(--blue);transform:scale(1.07);box-shadow:0 4px 14px rgba(43,127,255,0.28);}
+.seat-cell.h-col{background:#DCFCE7;border-color:var(--green);transform:scale(1.07);box-shadow:0 4px 14px rgba(30,201,106,0.28);}
+.seat-cell.filled{background:var(--yellow);border-color:#E6B800;}
+
+/* ══════════════════════════════════════════════
+   SECTION 3 – CUBA SENDIRI
+══════════════════════════════════════════════ */
+.task-card{
+  background:var(--card);border-radius:22px;padding:22px;
+  box-shadow:0 6px 30px rgba(0,0,0,0.09);margin-bottom:16px;
+  width:100%;max-width:560px;
+  border-top:6px solid var(--purple);
+}
+.task-title{
+  font-family:'Baloo 2',cursive;font-size:1.2rem;color:var(--purple);margin-bottom:10px;
+}
+.task-instruction{
+  background:#F5F0FF;border-radius:14px;padding:14px 16px;margin-bottom:16px;
+  border-left:5px solid var(--purple);
+}
+.task-instruction .t-line{
+  font-size:1.05rem;font-weight:700;color:var(--dark);line-height:1.8;display:flex;align-items:center;gap:8px;
+}
+.task-instruction .t-big{
+  font-family:'Baloo 2',cursive;font-size:2rem;color:var(--purple);font-weight:800;
+}
+.task-instruction .t-icon{font-size:1.8rem;}
+
+/* Free-draw answer area */
+.answer-area{
+  display:flex;flex-direction:column;gap:12px;
+}
+.answer-row{display:flex;align-items:center;gap:10px;}
+.answer-label{font-size:0.85rem;font-weight:700;color:#666;min-width:110px;}
+.answer-input{
+  display:flex;gap:6px;flex-wrap:wrap;
+}
+.ans-btn{
+  padding:10px 18px;border-radius:12px;border:3px solid #DDD;
+  background:white;font-family:'Nunito',sans-serif;font-size:0.9rem;
+  font-weight:800;color:#666;cursor:pointer;transition:all 0.2s;
+}
+.ans-btn:hover{border-color:var(--purple);color:var(--purple);}
+.ans-btn.selected{background:var(--purple);color:white;border-color:var(--purple);transform:scale(1.08);}
+.ans-btn.correct{background:var(--green);color:white;border-color:var(--green);}
+.ans-btn.wrong{background:var(--red);color:white;border-color:var(--red);animation:shake 0.4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Self-draw basket/grid display for section 3 */
+.self-basket-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px;}
+.self-cell{
+  border-radius:16px;background:#F9F9F9;border:3px dashed #CCC;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px 8px;min-width:80px;transition:all 0.3s;
+}
+.self-cell.revealed{background:#FFF9C4;border-color:var(--yellow);border-style:solid;}
+.self-cell .sc-icon{font-size:2.4rem;}
+.self-cell .sc-ducks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px;min-height:24px;}
+.self-duck{font-size:1.6rem;}
+.self-cell .sc-lbl{font-size:0.68rem;font-weight:800;color:#AAA;margin-top:4px;}
+
+/* Task nav */
+.task-nav{display:flex;gap:8px;margin-bottom:16px;justify-content:center;flex-wrap:wrap;}
+.tnav-btn{
+  padding:7px 16px;border-radius:16px;border:3px solid #DDD;
+  font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:800;
+  cursor:pointer;background:white;color:#888;transition:all 0.2s;
+}
+.tnav-btn.active{background:var(--purple);color:white;border-color:var(--purple);}
+.tnav-btn.done-t{background:var(--green);color:white;border-color:var(--green);}
+
+/* Result row */
+.result-row{
+  display:flex;align-items:center;gap:10px;background:#F0FFF4;
+  border-radius:12px;padding:12px 16px;margin-top:12px;
+  border:2px solid var(--green);display:none;
+}
+.result-row.show{display:flex;}
+.result-eq{font-family:'Baloo 2',cursive;font-size:1.3rem;color:var(--dark);font-weight:800;}
+
+/* Floating emoji */
+.floater{
+  position:fixed;font-size:2rem;pointer-events:none;z-index:999;
+  animation:floatUp 1.4s ease-out forwards;
+}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-130px) scale(1.6) rotate(15deg)}}
+
+/* ══════════════════════════════════════════════
+   DRAG & DROP — EQUATION PHASE
+══════════════════════════════════════════════ */
+/* Draggable number tokens */
+.dd-tokens{
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+  padding:16px 12px;background:rgba(255,255,255,0.12);
+  border-radius:16px;margin-bottom:12px;
+  border:2px dashed rgba(255,255,255,0.25);
+}
+.dd-token{
+  width:72px;height:72px;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Baloo 2',cursive;font-size:1.9rem;font-weight:800;
+  cursor:grab;user-select:none;
+  border:3px solid transparent;
+  transition:transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+  box-shadow:0 4px 14px rgba(0,0,0,0.18);
+  touch-action:none;
+}
+.dd-token .tk-sub{font-size:0.55rem;font-weight:700;margin-top:-4px;opacity:0.75;letter-spacing:0.5px;}
+.dd-token:active{cursor:grabbing;}
+.dd-token.dragging{opacity:0.3;transform:scale(0.9);}
+.dd-token.used{opacity:0.25;pointer-events:none;filter:grayscale(0.5);}
+.dd-token.t-blue {background:#DBEAFE;color:var(--blue);border-color:#93C5FD;}
+.dd-token.t-green{background:#DCFCE7;color:#16A34A;border-color:#86EFAC;}
+.dd-token.t-orange{background:#FFEDD5;color:var(--orange);border-color:#FDB98A;}
+
+/* Drop slots in equation */
+.dd-slot{
+  min-width:70px;height:58px;border-radius:14px;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:800;
+  border:3px dashed rgba(255,255,255,0.35);
+  color:rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.07);
+  transition:all 0.22s;cursor:pointer;
+  padding:0 8px;gap:1px;
+}
+.dd-slot .slot-sub{font-size:0.52rem;font-weight:700;letter-spacing:0.5px;opacity:0.7;}
+.dd-slot.over{
+  border-color:var(--yellow);background:rgba(255,212,38,0.22);
+  transform:scale(1.1);border-style:solid;
+}
+.dd-slot.filled{
+  background:var(--yellow);border-color:var(--yellow);border-style:solid;
+  color:var(--dark);
+  animation:slotPop 0.38s cubic-bezier(0.34,1.56,0.64,1);
+}
+.dd-slot.filled .slot-sub{color:rgba(26,26,46,0.6);}
+.dd-slot.wrong-slot{
+  animation:slotShake 0.4s ease;
+  background:rgba(231,76,60,0.3)!important;border-color:#E74C3C!important;
+}
+@keyframes slotPop{0%{transform:scale(0.75)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes slotShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.dd-hint-text{
+  text-align:center;font-size:0.78rem;color:rgba(255,255,255,0.55);
+  margin-bottom:8px;font-weight:700;
+}
+.dd-hint-text b{color:var(--yellow);}
+
+/* drag ghost */
+#ddGhost{
+  position:fixed;pointer-events:none;z-index:9999;
+  width:72px;height:72px;border-radius:16px;
+  display:none;align-items:center;justify-content:center;
+  font-family:'Baloo 2',cursive;font-size:1.9rem;font-weight:800;
+  box-shadow:0 10px 28px rgba(0,0,0,0.3);
+  opacity:0.92;transform:scale(1.12) rotate(-5deg);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     TOP NAV
+══════════════════════════════════════════════ -->
+<div class="top-nav">
+  <button class="section-tab s1 active" id="tab1" onclick="showSection(1)">🦆 Kumpulan &amp; Ahli</button>
+  <button class="section-tab s2"        id="tab2" onclick="showSection(2)">🪑 Baris &amp; Lajur</button>
+  <button class="section-tab s3"        id="tab3" onclick="showSection(3)">✍️ Cuba Sendiri</button>
+  <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+    🎵
+    <div class="music-wave paused" id="mWave">
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+    </div>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — KUMPULAN & AHLI
+══════════════════════════════════════════════ -->
+<div class="section-page active" id="sec1">
+
+  <div class="sec-header">
+    <h1 style="color:var(--teal)">🦆 Kumpulan &amp; Ahli</h1>
+    <div class="sub">Itik dalam Bakul – Pembelajaran Darab TP3</div>
+    <div class="sec-badge" style="background:var(--teal)">Pilih soalan di bawah</div>
+  </div>
+
+  <!-- Q TABS -->
+  <div class="q-tabs">
+    <button class="qtab active" id="qt0" onclick="s1LoadQ(0)">🦆 Sifir 2 (2 itik)</button>
+    <button class="qtab"        id="qt1" onclick="s1LoadQ(1)">🦆🦆 Sifir 5 (5 itik)</button>
+    <button class="qtab"        id="qt2" onclick="s1LoadQ(2)">🦆×10 Sifir 10</button>
+  </div>
+
+  <!-- PHASE DOTS -->
+  <div class="phases" id="s1phases">
+    <div class="phase-dot active" id="s1d1">1️⃣ Kenal Ahli</div>
+    <div class="phase-dot" id="s1d2">2️⃣ Kenal Kumpulan</div>
+    <div class="phase-dot" id="s1d3">3️⃣ Struktur Ayat</div>
+    <div class="phase-dot" id="s1d4">4️⃣ Ayat Darab</div>
+  </div>
+
+  <!-- PLAYER CARDS -->
+  <div class="player-cards">
+    <div class="player-card pa active-p" id="s1cA">
+      <div class="p-emoji">🔵</div>
+      <div class="p-name">Pemain A</div>
+      <div class="p-role" id="s1rA">Sentuh satu bakul</div>
+      <div class="turn-badge" id="s1bA">GILIRAN</div>
+    </div>
+    <div class="player-card pb" id="s1cB">
+      <div class="p-emoji">🟢</div>
+      <div class="p-name">Pemain B</div>
+      <div class="p-role" id="s1rB">Kira itik dalam bakul</div>
+      <div class="turn-badge" id="s1bB" style="display:none">GILIRAN</div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTION -->
+  <div class="instr-box ia" id="s1instr">
+    <div class="ibadge">🔵</div>
+    <div class="itext" id="s1itext">Pemain A: Klik mana-mana BAKUL untuk mulakan!</div>
+  </div>
+
+  <!-- BASKET GRID -->
+  <div class="basket-area">
+    <div class="area-title">
+      <span>🧺 Bakul Itik</span>
+      <div class="size-badge" id="s1badge">2 itik × 3 bakul</div>
+    </div>
+    <div class="basket-grid" id="s1grid"></div>
+    <div class="counter-area">
+      <div class="counter-box">
+        <div class="cnum" id="s1mNum">—</div>
+        <div class="clbl">Ahli (Itik / Bakul)</div>
+      </div>
+      <div class="counter-box">
+        <div class="cnum" id="s1gNum">—</div>
+        <div class="clbl">Kumpulan (Bakul)</div>
+      </div>
+      <div class="counter-box">
+        <div class="cnum" id="s1tNum">—</div>
+        <div class="clbl">Jumlah Itik</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EQUATION -->
+  <div class="eq-display" id="s1eq">
+    <div class="eq-parts">
+      <div class="eq-part" id="s1e1">?</div>
+      <div class="eq-part op">kumpulan ×</div>
+      <div class="eq-part" id="s1e2">?</div>
+      <div class="eq-part op">ahli =</div>
+      <div class="eq-part" id="s1e3">?</div>
+    </div>
+    <div class="eq-hint" id="s1ehint">Susun ayat darab!</div>
+  </div>
+
+  <div class="btn-row" id="s1btnrow"></div>
+  <div class="btn-row" id="s1nextrow" style="display:none"></div>
+
+  <div class="celebrate" id="s1cel">
+    <div class="big-e">🎉</div>
+    <h2 id="s1ctitle">Tahniah!</h2>
+    <p id="s1ctext">Kumpulan × Ahli = Jumlah!</p>
+    <button class="act-btn at" id="s1nextQ" onclick="s1NextQ()" style="display:none">Soalan Seterusnya ▶</button>
+  </div>
+  <button class="reset-btn" onclick="s1Reset()">🔄 Cuba Semula</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — BARIS & LAJUR
+══════════════════════════════════════════════ -->
+<div class="section-page" id="sec2">
+
+  <div class="sec-header">
+    <h1 style="color:var(--blue)">🪑 Baris &amp; Lajur</h1>
+    <div class="sub">Kerusi Penonton dalam Grid – Pembelajaran Darab TP3</div>
+    <div class="sec-badge" style="background:var(--blue)">2 baris × 4 lajur</div>
+  </div>
+
+  <!-- PHASE DOTS -->
+  <div class="phases">
+    <div class="phase-dot active" id="s2d1">1️⃣ Kenal Baris</div>
+    <div class="phase-dot" id="s2d2">2️⃣ Kenal Lajur</div>
+    <div class="phase-dot" id="s2d3">3️⃣ Struktur Ayat</div>
+    <div class="phase-dot" id="s2d4">4️⃣ Ayat Darab</div>
+  </div>
+
+  <!-- PLAYER CARDS -->
+  <div class="player-cards">
+    <div class="player-card pa active-p" id="s2cA">
+      <div class="p-emoji">🔵</div>
+      <div class="p-name">Pemain A</div>
+      <div class="p-role" id="s2rA">Sentuh satu baris</div>
+      <div class="turn-badge" id="s2bA">GILIRAN</div>
+    </div>
+    <div class="player-card pb" id="s2cB">
+      <div class="p-emoji">🟢</div>
+      <div class="p-name">Pemain B</div>
+      <div class="p-role" id="s2rB">Kira kerusi dalam baris</div>
+      <div class="turn-badge" id="s2bB" style="display:none">GILIRAN</div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTION -->
+  <div class="instr-box ia" id="s2instr">
+    <div class="ibadge">🔵</div>
+    <div class="itext" id="s2itext">Pemain A: Klik mana-mana KERUSI untuk pilih satu baris!</div>
+  </div>
+
+  <!-- SEAT GRID -->
+  <div class="grid-area">
+    <div class="area-title">
+      <span>🪑 Kerusi Penonton</span>
+      <div class="size-badge" style="background:var(--blue)">2 baris × 4 lajur</div>
+    </div>
+    <div class="grid-outer">
+      <div class="row-axis" id="s2rowAxis"></div>
+      <div style="flex:1">
+        <div class="seat-grid" id="s2grid"
+          style="grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);">
+        </div>
+        <div class="col-axis" id="s2colAxis"
+          style="grid-template-columns:repeat(4,1fr);margin-top:6px;">
+        </div>
+      </div>
+    </div>
+    <div class="counter-area">
+      <div class="counter-box">
+        <div class="cnum" id="s2rNum">—</div>
+        <div class="clbl">Bilangan Baris</div>
+      </div>
+      <div class="counter-box">
+        <div class="cnum" id="s2cNum">—</div>
+        <div class="clbl">Setiap Baris</div>
+      </div>
+      <div class="counter-box">
+        <div class="cnum" id="s2tNum">—</div>
+        <div class="clbl">Jumlah Kerusi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EQUATION -->
+  <div class="eq-display" id="s2eq">
+    <div class="eq-parts">
+      <div class="eq-part" id="s2e1">?</div>
+      <div class="eq-part op">baris ×</div>
+      <div class="eq-part" id="s2e2">?</div>
+      <div class="eq-part op">kerusi =</div>
+      <div class="eq-part" id="s2e3">?</div>
+    </div>
+    <div class="eq-hint" id="s2ehint">Susun ayat darab!</div>
+  </div>
+
+  <div class="btn-row" id="s2btnrow"></div>
+  <div class="btn-row" id="s2nextrow" style="display:none"></div>
+
+  <div class="celebrate" id="s2cel">
+    <div class="big-e">🎉</div>
+    <h2 id="s2ctitle">Tahniah! 2 × 4 = 8</h2>
+    <p>2 baris × 4 kerusi = 8 kerusi – ini STRUKTUR darab!</p>
+  </div>
+  <button class="reset-btn" onclick="s2Reset()">🔄 Cuba Semula</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — CUBA SENDIRI
+══════════════════════════════════════════════ -->
+<div class="section-page" id="sec3">
+
+  <div class="sec-header">
+    <h1 style="color:var(--purple)">✍️ Cuba Sendiri!</h1>
+    <div class="sub">Baca arahan, buat sendiri, jawab soalan darab</div>
+    <div class="sec-badge" style="background:var(--purple)">Baca → Bina → Jawab</div>
+  </div>
+
+  <!-- TASK NAV -->
+  <div class="task-nav" id="s3tasknav">
+    <button class="tnav-btn active" id="tn0" onclick="s3LoadTask(0)">Soalan 1</button>
+    <button class="tnav-btn"        id="tn1" onclick="s3LoadTask(1)">Soalan 2</button>
+    <button class="tnav-btn"        id="tn2" onclick="s3LoadTask(2)">Soalan 3</button>
+    <button class="tnav-btn"        id="tn3" onclick="s3LoadTask(3)">Soalan 4</button>
+  </div>
+
+  <div id="s3content"></div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+/* ─────────────────────────────────────────────
+   SOUND ENGINE
+───────────────────────────────────────────── */
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+function tone(f,t,d,v=0.28,dl=0){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.connect(g);g.connect(AC.destination);
+  o.type=t;o.frequency.value=f;
+  const s=AC.currentTime+dl;
+  g.gain.setValueAtTime(0,s);
+  g.gain.linearRampToValueAtTime(v,s+0.01);
+  g.gain.exponentialRampToValueAtTime(0.001,s+d);
+  o.start(s);o.stop(s+d+0.05);
+}
+const sfx={
+  click:   ()=>tone(880,'sine',0.07,0.2),
+  count:   ()=>tone(660,'triangle',0.1,0.28),
+  hi:      ()=>{tone(523,'sine',0.14,0.2);tone(659,'sine',0.14,0.2,0.08);},
+  reveal:  ()=>{tone(523,'sine',0.1,0.22);tone(659,'sine',0.1,0.22,0.1);tone(784,'sine',0.1,0.22,0.2);},
+  cel:     ()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,'sine',0.28,0.28,i*0.1));},
+  next:    ()=>{tone(440,'sine',0.09,0.18);tone(550,'sine',0.09,0.18,0.11);tone(660,'sine',0.13,0.22,0.22);},
+  correct: ()=>{tone(784,'sine',0.12,0.28);tone(1047,'sine',0.12,0.28,0.12);},
+  wrong:   ()=>{tone(220,'sawtooth',0.15,0.3);tone(180,'sawtooth',0.12,0.25,0.1);},
+};
+
+/* BACKGROUND MUSIC */
+const MEL=[[392,0],[440,.25],[494,.5],[523,.75],[587,1],[523,1.25],[494,1.5],[440,1.75],
+  [392,2],[392,2.25],[440,2.5],[494,2.75],[523,3],[523,3.25],[523,3.5],[523,3.75],
+  [494,4],[440,4.25],[392,4.5],[330,4.75],[349,5],[392,5.25],[440,5.5],[392,5.75],
+  [349,6],[349,6.25],[392,6.5],[330,6.75],[294,7],[330,7.25],[349,7.5],[392,7.75]];
+let bgOn=false,bgNodes=[],bgTimer=null;
+function bgPlay(){
+  if(!bgOn)return;
+  MEL.forEach(([f,o])=>{
+    const os=AC.createOscillator(),g=AC.createGain();
+    os.connect(g);g.connect(AC.destination);
+    os.type='triangle';os.frequency.value=f;
+    const t=AC.currentTime+o;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.055,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
+    os.start(t);os.stop(t+0.25);bgNodes.push(os);
+  });
+  bgTimer=setTimeout(bgPlay,8150);
+}
+function bgStop(){clearTimeout(bgTimer);bgNodes.forEach(n=>{try{n.stop();}catch(e){}});bgNodes=[];}
+function toggleMusic(){
+  if(AC.state==='suspended')AC.resume();
+  bgOn=!bgOn;
+  const btn=document.getElementById('musicBtn'),wave=document.getElementById('mWave');
+  if(bgOn){bgPlay();btn.innerHTML='🔊<div class="music-wave" id="mWave">'+wave.innerHTML+'</div>';document.getElementById('mWave').classList.remove('paused');}
+  else{bgStop();btn.innerHTML='🎵<div class="music-wave paused" id="mWave">'+wave.innerHTML+'</div>';}
+}
+document.body.addEventListener('click',()=>{if(AC.state==='suspended')AC.resume();},{once:true});
+
+/* ─────────────────────────────────────────────
+   SECTION NAV
+───────────────────────────────────────────── */
+function showSection(n){
+  sfx.click();
+  [1,2,3].forEach(i=>{
+    document.getElementById('sec'+i).classList.toggle('active',i===n);
+    document.getElementById('tab'+i).classList.toggle('active',i===n);
+  });
+}
+
+/* ─────────────────────────────────────────────
+   SHARED HELPERS
+───────────────────────────────────────────── */
+function setInstr(pfx,player,text){
+  const box=document.getElementById(pfx+'instr');
+  box.className='instr-box '+(player==='A'?'ia':player==='B'?'ib':'isys');
+  box.children[0].textContent=player==='A'?'🔵':player==='B'?'🟢':'🌟';
+  document.getElementById(pfx+'itext').textContent=text;
+}
+function setAP(pfx,isA,state){
+  state.pATurn=isA;
+  document.getElementById(pfx+'cA').classList.toggle('active-p',isA);
+  document.getElementById(pfx+'cB').classList.toggle('active-p',!isA);
+  document.getElementById(pfx+'bA').style.display=isA?'inline-block':'none';
+  document.getElementById(pfx+'bB').style.display=!isA?'inline-block':'none';
+}
+function setRole(pfx,rA,rB){
+  document.getElementById(pfx+'rA').textContent=rA;
+  document.getElementById(pfx+'rB').textContent=rB;
+}
+function flashN(id,v){
+  const el=document.getElementById(id);el.textContent=v;
+  el.classList.add('count-flash');setTimeout(()=>el.classList.remove('count-flash'),380);
+}
+function setBR(id,html){document.getElementById(id).innerHTML=html;}
+function showNB(id,lbl,fn){
+  const nb=document.getElementById(id);nb.style.display='flex';
+  nb.innerHTML=`<button class="btn bo" onclick="${fn}">${lbl}</button>`;
+}
+function hideNB(id){document.getElementById(id).style.display='none';}
+function spawnFloat(emoji,n){
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const d=document.createElement('div');d.className='floater';d.textContent=emoji;
+      d.style.left=(8+Math.random()*84)+'vw';d.style.top=(55+Math.random()*20)+'vh';
+      document.body.appendChild(d);setTimeout(()=>d.remove(),1500);
+    },i*110);
+  }
+}
+
+/* ─────────────────────────────────────────────
+   DRAG & DROP ENGINE
+   Works for both mouse (desktop) and touch (tablet/phone)
+───────────────────────────────────────────── */
+let ddDragging=null; // {tokenEl, value, label, colorClass}
+let ddGhost=null;
+let ddOffX=0,ddOffY=0;
+
+function ddInit(){
+  const g=document.createElement('div');
+  g.id='ddGhost';document.body.appendChild(g);
+  ddGhost=g;
+}
+
+function ddMoveGhost(x,y){
+  ddGhost.style.left=(x-36)+'px';
+  ddGhost.style.top=(y-36)+'px';
+}
+
+// Create a draggable token element
+// val=number, label=sub-label text, colorClass='t-blue'|'t-green'|'t-orange'
+function ddMakeToken(val,label,colorClass){
+  const t=document.createElement('div');
+  t.className='dd-token '+colorClass;
+  t.innerHTML=`${val}<div class="tk-sub">${label}</div>`;
+  t.dataset.val=val;
+  // Mouse
+  t.addEventListener('mousedown',e=>{ddStartDrag(e,t,val,label,colorClass);});
+  // Touch
+  t.addEventListener('touchstart',e=>{ddStartDrag(e,t,val,label,colorClass);},{passive:false});
+  return t;
+}
+
+function ddStartDrag(e,tokenEl,val,label,colorClass){
+  e.preventDefault();
+  if(tokenEl.classList.contains('used'))return;
+  ddDragging={tokenEl,val,label,colorClass};
+  tokenEl.classList.add('dragging');
+  // Setup ghost
+  ddGhost.className='';
+  ddGhost.classList.add('dd-token',colorClass);
+  ddGhost.style.display='flex';
+  ddGhost.innerHTML=`${val}<div class="tk-sub">${label}</div>`;
+  const pt=ddGetPoint(e);
+  ddMoveGhost(pt.x,pt.y);
+  document.addEventListener('mousemove',ddOnMove);
+  document.addEventListener('mouseup',ddOnUp);
+  document.addEventListener('touchmove',ddOnMove,{passive:false});
+  document.addEventListener('touchend',ddOnUp);
+}
+
+function ddGetPoint(e){
+  if(e.touches&&e.touches.length)return{x:e.touches[0].clientX,y:e.touches[0].clientY};
+  return{x:e.clientX,y:e.clientY};
+}
+
+function ddOnMove(e){
+  if(!ddDragging)return;
+  e.preventDefault();
+  const pt=ddGetPoint(e);
+  ddMoveGhost(pt.x,pt.y);
+  // highlight slots under cursor
+  document.querySelectorAll('.dd-slot').forEach(s=>{
+    const r=s.getBoundingClientRect();
+    const over=pt.x>=r.left&&pt.x<=r.right&&pt.y>=r.top&&pt.y<=r.bottom;
+    s.classList.toggle('over',over&&!s.classList.contains('filled'));
+  });
+}
+
+function ddOnUp(e){
+  if(!ddDragging)return;
+  const pt=ddGetPoint(e.changedTouches?{changedTouches:e.changedTouches}:e);
+  ddGhost.style.display='none';
+  ddDragging.tokenEl.classList.remove('dragging');
+  // find slot under drop point
+  let dropped=false;
+  document.querySelectorAll('.dd-slot').forEach(slot=>{
+    slot.classList.remove('over');
+    const r=slot.getBoundingClientRect();
+    if(pt.x>=r.left&&pt.x<=r.right&&pt.y>=r.top&&pt.y<=r.bottom){
+      if(!slot.classList.contains('filled')){
+        ddDropOnSlot(slot,ddDragging.val,ddDragging.label,ddDragging.colorClass,ddDragging.tokenEl);
+        dropped=true;
+      }
+    }
+  });
+  if(!dropped){
+    // snap back
+    ddDragging.tokenEl.style.transform='';
+  }
+  ddDragging=null;
+  document.removeEventListener('mousemove',ddOnMove);
+  document.removeEventListener('mouseup',ddOnUp);
+  document.removeEventListener('touchmove',ddOnMove);
+  document.removeEventListener('touchend',ddOnUp);
+}
+
+// Called when a token is dropped on a slot
+// slot.dataset.expect = correct answer; slot.dataset.section = 's1'|'s2'; slot.dataset.pos = '1'|'2'|'3'
+function ddDropOnSlot(slot,val,label,colorClass,tokenEl){
+  const expected=parseInt(slot.dataset.expect);
+  if(val===expected){
+    sfx.reveal();
+    slot.classList.add('filled');
+    slot.innerHTML=`${val}<div class="slot-sub">${label}</div>`;
+    tokenEl.classList.add('used');
+    // trigger next step
+    const sec=slot.dataset.section;
+    const pos=slot.dataset.pos;
+    if(sec==='s1') s1SlotFilled(pos);
+    else if(sec==='s2') s2SlotFilled(pos);
+  } else {
+    sfx.wrong();
+    slot.classList.add('wrong-slot');
+    setTimeout(()=>slot.classList.remove('wrong-slot'),500);
+  }
+}
+
+/* ─────────────────────────────────────────────
+   SECTION 1 — equation drag helpers
+───────────────────────────────────────────── */
+function s1BuildDrag(){
+  const Q=s1.Q;
+  const container=document.getElementById('s1eq');
+  container.innerHTML='';
+
+  // hint
+  const hint=document.createElement('div');
+  hint.className='dd-hint-text';
+  hint.innerHTML='<b>Seret</b> nombor yang betul ke dalam kotak!';
+  container.appendChild(hint);
+
+  // slots row
+  const parts=document.createElement('div');
+  parts.className='eq-parts';
+  parts.style.marginBottom='14px';
+
+  // Slot 1: groups (kumpulan)
+  const sl1=document.createElement('div');
+  sl1.className='dd-slot';sl1.dataset.expect=Q.groups;sl1.dataset.section='s1';sl1.dataset.pos='1';
+  sl1.innerHTML=`?<div class="slot-sub">KUMPULAN</div>`;
+
+  const op1=document.createElement('div');op1.className='eq-part op';op1.textContent='×';
+
+  // Slot 2: members (ahli)
+  const sl2=document.createElement('div');
+  sl2.className='dd-slot';sl2.dataset.expect=Q.members;sl2.dataset.section='s1';sl2.dataset.pos='2';
+  sl2.innerHTML=`?<div class="slot-sub">AHLI</div>`;
+
+  const op2=document.createElement('div');op2.className='eq-part op';op2.textContent='=';
+
+  // Slot 3: answer
+  const sl3=document.createElement('div');
+  sl3.className='dd-slot';sl3.dataset.expect=Q.groups*Q.members;sl3.dataset.section='s1';sl3.dataset.pos='3';
+  sl3.innerHTML=`?<div class="slot-sub">JUMLAH</div>`;
+
+  parts.append(sl1,op1,sl2,op2,sl3);
+  container.appendChild(parts);
+
+  // hint text
+  const hint2=document.createElement('div');
+  hint2.className='eq-hint';hint2.id='s1ehint';hint2.textContent='Pemain B: Seret bilangan KUMPULAN ke dalam kotak!';
+  container.appendChild(hint2);
+
+  // tokens bank
+  const bank=document.createElement('div');
+  bank.className='dd-tokens';bank.id='s1tokenbank';
+
+  // generate distractor tokens: correct values + 2 distractors, shuffled
+  const vals=ddMakeVals(Q.groups,Q.members,Q.groups*Q.members);
+  vals.forEach(v=>{
+    const lbl=v===Q.groups?'kumpulan':v===Q.members?'ahli':v===Q.groups*Q.members?'jumlah':'';
+    const cls=v===Q.groups?'t-green':v===Q.members?'t-blue':'t-orange';
+    bank.appendChild(ddMakeToken(v,lbl,cls));
+  });
+  container.appendChild(bank);
+
+  container.classList.add('show');
+
+  // disable slot 2 & 3 until previous filled
+  sl2.style.pointerEvents='none';sl2.style.opacity='0.5';
+  sl3.style.pointerEvents='none';sl3.style.opacity='0.5';
+}
+
+function s1SlotFilled(pos){
+  const Q=s1.Q;
+  if(pos==='1'){
+    flashN('s1gNum',Q.groups);
+    document.getElementById('s1ehint').textContent='Pemain A: Seret bilangan AHLI (itik) ke dalam kotak!';
+    setAP('s1',true,s1);setRole('s1','Seret bil. ahli →','✅ Seret kumpulan');
+    const sl2=document.querySelector('#s1eq .dd-slot[data-pos="2"]');
+    if(sl2){sl2.style.pointerEvents='';sl2.style.opacity='';}
+  } else if(pos==='2'){
+    flashN('s1mNum',Q.members);
+    document.getElementById('s1ehint').textContent='Bersama: Seret JAWAPAN ke dalam kotak!';
+    const sl3=document.querySelector('#s1eq .dd-slot[data-pos="3"]');
+    if(sl3){sl3.style.pointerEvents='';sl3.style.opacity='';}
+  } else if(pos==='3'){
+    const ans=Q.groups*Q.members;
+    flashN('s1tNum',ans);spawnFloat('🦆',8);
+    document.getElementById('s1ehint').textContent=`🎉 ${Q.groups} kumpulan × ${Q.members} ahli = ${ans} itik!`;
+    setTimeout(()=>showNB('s1nextrow','🎊 Lihat Keputusan','s1P4()'),600);
+    sfx.cel();
+  }
+}
+
+/* ─────────────────────────────────────────────
+   SECTION 2 — equation drag helpers
+───────────────────────────────────────────── */
+function s2BuildDrag(){
+  const container=document.getElementById('s2eq');
+  container.innerHTML='';
+
+  const hint=document.createElement('div');
+  hint.className='dd-hint-text';
+  hint.innerHTML='<b>Seret</b> nombor yang betul ke dalam kotak!';
+  container.appendChild(hint);
+
+  const parts=document.createElement('div');
+  parts.className='eq-parts';parts.style.marginBottom='14px';
+
+  const sl1=document.createElement('div');
+  sl1.className='dd-slot';sl1.dataset.expect=S2.ROWS;sl1.dataset.section='s2';sl1.dataset.pos='1';
+  sl1.innerHTML=`?<div class="slot-sub">BARIS</div>`;
+
+  const op1=document.createElement('div');op1.className='eq-part op';op1.textContent='×';
+
+  const sl2=document.createElement('div');
+  sl2.className='dd-slot';sl2.dataset.expect=S2.COLS;sl2.dataset.section='s2';sl2.dataset.pos='2';
+  sl2.innerHTML=`?<div class="slot-sub">KERUSI</div>`;
+
+  const op2=document.createElement('div');op2.className='eq-part op';op2.textContent='=';
+
+  const sl3=document.createElement('div');
+  sl3.className='dd-slot';sl3.dataset.expect=S2.ROWS*S2.COLS;sl3.dataset.section='s2';sl3.dataset.pos='3';
+  sl3.innerHTML=`?<div class="slot-sub">JUMLAH</div>`;
+
+  parts.append(sl1,op1,sl2,op2,sl3);
+  container.appendChild(parts);
+
+  const hint2=document.createElement('div');
+  hint2.className='eq-hint';hint2.id='s2ehint';hint2.textContent='Pemain B: Seret bilangan BARIS ke dalam kotak!';
+  container.appendChild(hint2);
+
+  const bank=document.createElement('div');
+  bank.className='dd-tokens';bank.id='s2tokenbank';
+  const vals=ddMakeVals(S2.ROWS,S2.COLS,S2.ROWS*S2.COLS);
+  vals.forEach(v=>{
+    const lbl=v===S2.ROWS?'baris':v===S2.COLS?'kerusi':v===S2.ROWS*S2.COLS?'jumlah':'';
+    const cls=v===S2.ROWS?'t-green':v===S2.COLS?'t-blue':'t-orange';
+    bank.appendChild(ddMakeToken(v,lbl,cls));
+  });
+  container.appendChild(bank);
+  container.classList.add('show');
+
+  sl2.style.pointerEvents='none';sl2.style.opacity='0.5';
+  sl3.style.pointerEvents='none';sl3.style.opacity='0.5';
+}
+
+function s2SlotFilled(pos){
+  if(pos==='1'){
+    flashN('s2rNum',S2.ROWS);
+    document.getElementById('s2ehint').textContent='Pemain A: Seret bilangan KERUSI (setiap baris) ke dalam kotak!';
+    setAP('s2',true,s2);setRole('s2','Seret bil. kerusi →','✅ Seret baris');
+    const sl2=document.querySelector('#s2eq .dd-slot[data-pos="2"]');
+    if(sl2){sl2.style.pointerEvents='';sl2.style.opacity='';}
+  } else if(pos==='2'){
+    flashN('s2cNum',S2.COLS);
+    document.getElementById('s2ehint').textContent='Bersama: Seret JAWAPAN ke dalam kotak!';
+    const sl3=document.querySelector('#s2eq .dd-slot[data-pos="3"]');
+    if(sl3){sl3.style.pointerEvents='';sl3.style.opacity='';}
+  } else if(pos==='3'){
+    const ans=S2.ROWS*S2.COLS;
+    flashN('s2tNum',ans);spawnFloat('🪑',6);
+    document.getElementById('s2ehint').textContent=`🎉 ${S2.ROWS} baris × ${S2.COLS} kerusi = ${ans} kerusi!`;
+    setTimeout(()=>showNB('s2nextrow','🎊 Lihat Keputusan','s2P4()'),600);
+    sfx.cel();
+  }
+}
+
+// Generate token pool: 3 correct values + 2 random distractors, shuffled
+function ddMakeVals(a,b,c){
+  const correct=[a,b,c];
+  const distractors=new Set();
+  while(distractors.size<2){
+    const d=Math.floor(Math.random()*20)+1;
+    if(!correct.includes(d))distractors.add(d);
+  }
+  const all=[...correct,...distractors];
+  // shuffle
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  return all;
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION 1 — KUMPULAN & AHLI
+═══════════════════════════════════════════════ */
+const S1Q=[
+  {name:'Sifir 2', members:2, groups:3, label:'2 itik × 3 bakul'},
+  {name:'Sifir 5', members:5, groups:4, label:'5 itik × 4 bakul'},
+  {name:'Sifir 10',members:10,groups:2, label:'10 itik × 2 bakul'},
+];
+let s1={qIdx:0,Q:S1Q[0],phase:1,selB:-1,pATurn:true,cnt:0,cTarget:0,cMode:'',cells:[]};
+
+function s1BuildGrid(){
+  const grid=document.getElementById('s1grid');grid.innerHTML='';s1.cells=[];
+  const Q=s1.Q;
+  for(let g=0;g<Q.groups;g++){
+    const cell=document.createElement('div');
+    cell.className='basket-cell';
+    cell.dataset.g=g;
+    const mw=Q.members>=8?96:Q.members>=5?92:96;
+    cell.style.minWidth=mw+'px';
+    cell.innerHTML=`<div class="b-icon">🧺</div><div class="duck-area" id="s1da${g}"></div><div class="b-lbl">Bakul ${g+1}</div>`;
+    cell.addEventListener('click',()=>s1Click(g));
+    grid.appendChild(cell);s1.cells.push(cell);
+  }
+  document.getElementById('s1badge').textContent=Q.label;
+}
+
+function s1ClearHL(){
+  s1.cells.forEach(c=>c.classList.remove('h-member','h-group','filled'));
+  for(let g=0;g<s1.Q.groups;g++){const da=document.getElementById('s1da'+g);if(da)da.innerHTML='';}
+}
+
+function s1Click(g){
+  const Q=s1.Q,st=s1;
+  if(st.phase===1&&st.pATurn){
+    st.selB=g;s1ClearHL();
+    st.cells[g].classList.add('h-member');sfx.hi();
+    flashN('s1mNum',Q.members);
+    setInstr('s1','B',`Pemain B: Kira ada berapa ITIK (ahli) dalam bakul ini!`);
+    setAP('s1',false,st);setRole('s1','✅ Pilih bakul','Kira itik →');
+    s1StartCount(Q.members,'member');
+  } else if(st.phase===2&&!st.pATurn){
+    st.selB=g;s1ClearHL();
+    st.cells.forEach(c=>c.classList.add('h-group'));sfx.hi();
+    setInstr('s1','A',`Pemain A: Kira ada berapa BAKUL (kumpulan) kesemuanya!`);
+    setAP('s1',true,st);setRole('s1','Kira bakul →','✅ Pilih bakul');
+    s1StartCount(Q.groups,'group');
+  }
+}
+
+function s1StartCount(target,mode){
+  s1.cTarget=target;s1.cnt=0;s1.cMode=mode;
+  const ico=mode==='member'?'🦆':'🧺';
+  const cls=mode==='member'?'bg':'bb';
+  const who=mode==='member'?'🟢 Pemain B':'🔵 Pemain A';
+  setBR('s1btnrow',`<button class="btn ${cls}" id="s1cb" onclick="s1Count()">
+    ${who}: Klik Kira ${ico} (0 / ${target})</button>`);
+}
+
+function s1Count(){
+  s1.cnt++;sfx.count();
+  const Q=s1.Q;
+  if(s1.cMode==='member'){
+    const da=document.getElementById('s1da'+s1.selB);
+    if(da){const d=document.createElement('span');d.className='duck-item bounce';d.textContent='🦆';da.appendChild(d);setTimeout(()=>d.classList.remove('bounce'),600);}
+  } else {
+    const c=s1.cells[s1.cnt-1];
+    if(c){c.classList.add('filled','bounce');setTimeout(()=>c.classList.remove('bounce'),600);}
+  }
+  const btn=document.getElementById('s1cb');
+  const ico=s1.cMode==='member'?'🦆':'🧺';
+  const who=s1.cMode==='member'?'🟢 Pemain B':'🔵 Pemain A';
+  if(btn)btn.innerHTML=`${who}: Klik Kira ${ico} (${s1.cnt} / ${s1.cTarget})`;
+  if(s1.cnt>=s1.cTarget){if(btn)btn.disabled=true;setTimeout(s1AfterCount,500);}
+}
+
+function s1AfterCount(){
+  const Q=s1.Q;
+  if(s1.cMode==='member'){
+    flashN('s1mNum',Q.members);
+    setInstr('s1','sys',`✅ Bagus! 1 bakul ada ${Q.members} itik. Sekarang tengok semua bakul!`);
+    setBR('s1btnrow','');sfx.next();
+    showNB('s1nextrow','Lihat semua bakul ▶','s1ShowGroups()');
+  } else {
+    flashN('s1gNum',Q.groups);flashN('s1mNum',Q.members);
+    setInstr('s1','sys',`✅ Ada ${Q.groups} bakul, setiap bakul ada ${Q.members} itik!`);
+    setBR('s1btnrow','');sfx.next();
+    showNB('s1nextrow','Seterusnya: Ayat Darab ▶','s1P3()');
+  }
+}
+
+function s1ShowGroups(){
+  hideNB('s1nextrow');s1ClearHL();
+  s1.cells.forEach((c,i)=>setTimeout(()=>{c.classList.add('h-group');sfx.count();},i*200));
+  setTimeout(()=>{
+    flashN('s1gNum',s1.Q.groups);
+    setInstr('s1','sys',`✅ Ada ${s1.Q.groups} bakul! Sekarang Pemain B pilih satu bakul!`);
+    setTimeout(()=>showNB('s1nextrow','Seterusnya: Kenal Kumpulan ▶','s1P2()'),700);
+  },s1.Q.groups*200+300);
+}
+
+function s1P2(){
+  hideNB('s1nextrow');s1.phase=2;s1PhaseUI(2);s1ClearHL();
+  s1.cells.forEach(c=>c.classList.add('h-group'));
+  flashN('s1mNum',s1.Q.members);flashN('s1gNum',s1.Q.groups);
+  setInstr('s1','B','Pemain B: Klik mana-mana BAKUL untuk pilih kumpulan!');
+  setAP('s1',false,s1);setRole('s1','Kira bakul','Sentuh bakul →');
+  setBR('s1btnrow','');sfx.next();
+}
+
+function s1P3(){s1.phase=3;s1PhaseUI(3);s1Phase3();}
+
+function s1Phase3(){
+  hideNB('s1nextrow');s1ClearHL();
+  const Q=s1.Q;
+  s1.cells.forEach((c,g)=>{
+    c.classList.add('filled');
+    const da=document.getElementById('s1da'+g);
+    if(da){da.innerHTML='';for(let i=0;i<Q.members;i++){const d=document.createElement('span');d.className='duck-item';d.textContent='🦆';da.appendChild(d);}}
+  });
+  flashN('s1mNum',Q.members);flashN('s1gNum',Q.groups);
+  document.getElementById('s1tNum').textContent='?';
+  setInstr('s1','B','🌟 Fasa 3: Seret nombor yang betul ke dalam kotak ayat darab!');
+  setAP('s1',false,s1);setRole('s1','Seret bil. ahli','Seret bil. kumpulan →');
+  setBR('s1btnrow','');
+  s1BuildDrag();
+  sfx.next();
+}
+function s1P4(){
+  s1.phase=4;s1PhaseUI(4);hideNB('s1nextrow');
+  const Q=s1.Q,ans=Q.groups*Q.members;
+  document.getElementById('s1ctitle').textContent=`Hebat! ${Q.groups} × ${Q.members} = ${ans} 🦆`;
+  document.getElementById('s1ctext').textContent=`${Q.groups} bakul × ${Q.members} itik = ${ans} itik jumlah! TP3 Tercapai!`;
+  document.getElementById('s1cel').classList.add('show');
+  if(s1.qIdx<2)document.getElementById('s1nextQ').style.display='inline-block';
+  setInstr('s1','sys','🏆 TP3 Tercapai! Kumpulan × Ahli = Jumlah – ini STRUKTUR darab!');
+  setBR('s1btnrow','');sfx.cel();
+}
+function s1NextQ(){if(s1.qIdx<2)s1LoadQ(s1.qIdx+1);}
+function s1LoadQ(i){
+  sfx.click();s1.qIdx=i;s1.Q=S1Q[i];
+  [0,1,2].forEach(j=>document.getElementById('qt'+j).classList.toggle('active',j===i));
+  s1Reset(false);
+}
+function s1PhaseUI(p){for(let i=1;i<=4;i++){document.getElementById('s1d'+i).className='phase-dot'+(i<p?' done':i===p?' active':'');}}
+function s1Reset(snd=true){
+  if(snd)sfx.click();
+  s1.phase=1;s1.selB=-1;s1.pATurn=true;s1.cnt=0;s1.cTarget=0;s1.cMode='';
+  s1BuildGrid();s1PhaseUI(1);
+  ['s1mNum','s1gNum','s1tNum'].forEach(id=>document.getElementById(id).textContent='—');
+  const eq=document.getElementById('s1eq');eq.classList.remove('show');eq.innerHTML='';
+  document.getElementById('s1cel').classList.remove('show');
+  document.getElementById('s1nextQ').style.display='none';
+  hideNB('s1nextrow');
+  setAP('s1',true,s1);setRole('s1','Sentuh satu bakul','Kira itik dalam bakul');
+  setInstr('s1','A',`Pemain A: Klik mana-mana BAKUL untuk mulakan! (${s1.Q.members} itik setiap bakul)`);
+  setBR('s1btnrow','');
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION 2 — BARIS & LAJUR
+═══════════════════════════════════════════════ */
+const S2={ROWS:2,COLS:4};
+let s2={phase:1,selRow:-1,selCol:-1,pATurn:true,cnt:0,cTarget:0,cMode:'',cells:[]};
+
+function s2Build(){
+  const grid=document.getElementById('s2grid');grid.innerHTML='';s2.cells=[];
+  const rowAxis=document.getElementById('s2rowAxis');rowAxis.innerHTML='';
+  const colAxis=document.getElementById('s2colAxis');colAxis.innerHTML='';
+  // row axis labels
+  for(let r=0;r<S2.ROWS;r++){
+    const lbl=document.createElement('div');
+    lbl.className='row-axis-lbl';
+    // height = cell size + gap, approx
+    lbl.style.height=`calc((100% - ${(S2.ROWS-1)*10}px) / ${S2.ROWS})`;
+    lbl.style.marginBottom=r<S2.ROWS-1?'10px':'0';
+    lbl.textContent=`B${r+1}`;
+    rowAxis.appendChild(lbl);
+  }
+  // cells
+  for(let r=0;r<S2.ROWS;r++){
+    for(let c=0;c<S2.COLS;c++){
+      const cell=document.createElement('div');
+      cell.className='seat-cell';
+      cell.dataset.r=r;cell.dataset.c=c;
+      cell.innerHTML='<div class="s-icon">🪑</div>';
+      cell.addEventListener('click',()=>s2Click(r,c));
+      grid.appendChild(cell);s2.cells.push(cell);
+    }
+  }
+  // col axis
+  for(let c=0;c<S2.COLS;c++){
+    const lbl=document.createElement('div');lbl.className='col-axis-lbl';lbl.textContent=`L${c+1}`;colAxis.appendChild(lbl);
+  }
+}
+function s2RowCells(r){return s2.cells.filter(c=>parseInt(c.dataset.r)===r);}
+function s2ColCells(c){return s2.cells.filter(c=>parseInt(c.dataset.c)===c);}
+function s2ClearHL(){s2.cells.forEach(c=>c.classList.remove('h-row','h-col','filled'));}
+
+function s2Click(r,c){
+  if(s2.phase===1&&s2.pATurn){
+    s2.selRow=r;s2ClearHL();
+    s2RowCells(r).forEach(cell=>cell.classList.add('h-row'));sfx.hi();
+    flashN('s2cNum',S2.COLS);
+    setInstr('s2','B','Pemain B: Kira ada berapa KERUSI dalam baris ini!');
+    setAP('s2',false,s2);setRole('s2','✅ Pilih baris','Kira kerusi →');
+    s2StartCount(S2.COLS,'row');
+  } else if(s2.phase===2&&!s2.pATurn){
+    s2.selCol=c;s2ClearHL();
+    s2.cells.forEach(cell=>cell.classList.add('h-row'));
+    s2.cells.filter(cell=>parseInt(cell.dataset.c)===c).forEach(cell=>{cell.classList.remove('h-row');cell.classList.add('h-col');});
+    sfx.hi();
+    setInstr('s2','A','Pemain A: Kira ada berapa KERUSI dalam lajur ini!');
+    setAP('s2',true,s2);setRole('s2','Kira kerusi →','✅ Pilih lajur');
+    s2StartCount(S2.ROWS,'col');
+  }
+}
+
+function s2StartCount(target,mode){
+  s2.cTarget=target;s2.cnt=0;s2.cMode=mode;
+  const ico=mode==='row'?'🪑':'🪑';
+  const cls=mode==='row'?'bg':'bb';
+  const who=mode==='row'?'🟢 Pemain B':'🔵 Pemain A';
+  setBR('s2btnrow',`<button class="btn ${cls}" id="s2cb" onclick="s2Count()">
+    ${who}: Klik Kira 🪑 (0 / ${target})</button>`);
+}
+function s2Count(){
+  s2.cnt++;sfx.count();
+  let targetCells=s2.cMode==='row'?s2RowCells(s2.selRow):s2.cells.filter(c=>parseInt(c.dataset.c)===s2.selCol);
+  const cell=targetCells[s2.cnt-1];
+  if(cell){cell.classList.add('filled','bounce');setTimeout(()=>cell.classList.remove('bounce'),600);}
+  const btn=document.getElementById('s2cb');
+  const who=s2.cMode==='row'?'🟢 Pemain B':'🔵 Pemain A';
+  if(btn)btn.innerHTML=`${who}: Klik Kira 🪑 (${s2.cnt} / ${s2.cTarget})`;
+  if(s2.cnt>=s2.cTarget){if(btn)btn.disabled=true;setTimeout(s2AfterCount,500);}
+}
+function s2AfterCount(){
+  if(s2.cMode==='row'){
+    flashN('s2cNum',S2.COLS);
+    setInstr('s2','sys',`✅ Bagus! 1 baris ada ${S2.COLS} kerusi. Sekarang tengok semua baris!`);
+    setBR('s2btnrow','');sfx.next();showNB('s2nextrow','Lihat semua baris ▶','s2ShowRows()');
+  } else {
+    flashN('s2rNum',S2.ROWS);flashN('s2cNum',S2.COLS);
+    setInstr('s2','sys',`✅ Bagus! 1 lajur ada ${S2.ROWS} kerusi. Baris = mendatar 🔵, Lajur = menegak 🟢!`);
+    setBR('s2btnrow','');sfx.next();showNB('s2nextrow','Seterusnya: Ayat Darab ▶','s2P3()');
+  }
+}
+function s2ShowRows(){
+  hideNB('s2nextrow');s2ClearHL();
+  for(let r=0;r<S2.ROWS;r++){
+    setTimeout(()=>{
+      s2RowCells(r).forEach(c=>c.classList.add('h-row'));sfx.count();
+    },r*400);
+  }
+  setTimeout(()=>{
+    flashN('s2rNum',S2.ROWS);
+    setInstr('s2','sys',`✅ Ada ${S2.ROWS} baris! Sekarang Pemain B pilih satu lajur!`);
+    setTimeout(()=>showNB('s2nextrow','Seterusnya: Kenal Lajur ▶','s2P2()'),700);
+  },S2.ROWS*400+300);
+}
+function s2P2(){
+  hideNB('s2nextrow');s2.phase=2;s2PhaseUI(2);s2ClearHL();
+  s2.cells.forEach(c=>c.classList.add('h-row'));
+  flashN('s2rNum',S2.ROWS);flashN('s2cNum',S2.COLS);
+  setInstr('s2','B','Pemain B: Klik mana-mana KERUSI untuk pilih satu lajur!');
+  setAP('s2',false,s2);setRole('s2','Kira lajur','Sentuh lajur →');
+  setBR('s2btnrow','');sfx.next();
+}
+function s2P3(){s2.phase=3;s2PhaseUI(3);s2Phase3();}
+function s2Phase3(){
+  hideNB('s2nextrow');s2ClearHL();
+  s2.cells.forEach(c=>c.classList.add('filled'));
+  flashN('s2rNum',S2.ROWS);flashN('s2cNum',S2.COLS);
+  document.getElementById('s2tNum').textContent='?';
+  setInstr('s2','B','🌟 Fasa 3: Seret nombor yang betul ke dalam kotak ayat darab!');
+  setAP('s2',false,s2);setRole('s2','Seret bil. kerusi','Seret bil. baris →');
+  setBR('s2btnrow','');
+  s2BuildDrag();
+  sfx.next();
+}
+function s2P4(){
+  s2.phase=4;s2PhaseUI(4);hideNB('s2nextrow');
+  document.getElementById('s2ctitle').textContent=`Hebat! ${S2.ROWS} × ${S2.COLS} = ${S2.ROWS*S2.COLS}`;
+  document.getElementById('s2cel').classList.add('show');sfx.cel();
+  setInstr('s2','sys','🏆 TP3 Tercapai! Baris × Kerusi = Jumlah – ini STRUKTUR darab!');
+  setBR('s2btnrow','');
+  s2.cells.forEach((c,i)=>setTimeout(()=>{c.classList.add('filled','bounce');},i*80));
+}
+function s2PhaseUI(p){for(let i=1;i<=4;i++){document.getElementById('s2d'+i).className='phase-dot'+(i<p?' done':i===p?' active':'');}}
+function s2Reset(){
+  sfx.click();s2.phase=1;s2.selRow=-1;s2.selCol=-1;s2.pATurn=true;s2.cnt=0;s2.cTarget=0;s2.cMode='';
+  s2Build();s2PhaseUI(1);
+  ['s2rNum','s2cNum','s2tNum'].forEach(id=>document.getElementById(id).textContent='—');
+  const eq=document.getElementById('s2eq');eq.classList.remove('show');eq.innerHTML='';
+  document.getElementById('s2cel').classList.remove('show');
+  hideNB('s2nextrow');
+  setAP('s2',true,s2);setRole('s2','Sentuh satu baris','Kira kerusi dalam baris');
+  setInstr('s2','A','Pemain A: Klik mana-mana KERUSI untuk pilih satu baris!');
+  setBR('s2btnrow','');
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION 3 — CUBA SENDIRI
+═══════════════════════════════════════════════ */
+// Each task: student reads instruction, builds the visual, answers equation
+const S3TASKS=[
+  {
+    type:'basket',
+    desc:'Ada 3 bakul. Setiap bakul ada 2 itik.',
+    members:2, groups:3,
+    q:`Berapa JUMLAH itik kesemuanya?`,
+    choices:[4,5,6,8], ans:6,
+    eq:`3 kumpulan × 2 ahli = 6`
+  },
+  {
+    type:'basket',
+    desc:'Ada 4 bakul. Setiap bakul ada 5 itik.',
+    members:5, groups:4,
+    q:`Berapa JUMLAH itik kesemuanya?`,
+    choices:[15,18,20,25], ans:20,
+    eq:`4 kumpulan × 5 ahli = 20`
+  },
+  {
+    type:'grid',
+    desc:'Kerusi disusun dalam 2 baris. Setiap baris ada 4 kerusi.',
+    rows:2, cols:4,
+    q:`Berapa JUMLAH kerusi kesemuanya?`,
+    choices:[6,8,10,12], ans:8,
+    eq:`2 baris × 4 kerusi = 8`
+  },
+  {
+    type:'grid',
+    desc:'Kerusi disusun dalam 3 baris. Setiap baris ada 5 kerusi.',
+    rows:3, cols:5,
+    q:`Berapa JUMLAH kerusi kesemuanya?`,
+    choices:[12,15,18,20], ans:15,
+    eq:`3 baris × 5 kerusi = 15`
+  },
+];
+let s3={taskIdx:0,revealed:false,answered:false,doneTasks:[]};
+
+function s3LoadTask(i){
+  sfx.click();s3.taskIdx=i;s3.revealed=false;s3.answered=false;
+  // update nav
+  for(let j=0;j<4;j++){
+    const tn=document.getElementById('tn'+j);
+    tn.className='tnav-btn'+(s3.doneTasks.includes(j)?' done-t':j===i?' active':'');
+  }
+  s3Render();
+}
+
+function s3Render(){
+  const T=S3TASKS[s3.taskIdx];
+  const cont=document.getElementById('s3content');
+  const isBasket=T.type==='basket';
+
+  // Build visual cells html
+  let visualHTML='';
+  if(isBasket){
+    visualHTML=`<div class="self-basket-grid" id="s3visual">`;
+    for(let g=0;g<T.groups;g++){
+      visualHTML+=`<div class="self-cell" id="s3c${g}">
+        <div class="sc-icon">🧺</div>
+        <div class="sc-ducks" id="s3d${g}"></div>
+        <div class="sc-lbl">Bakul ${g+1}</div>
+      </div>`;
+    }
+    visualHTML+='</div>';
+  } else {
+    // grid
+    const cols=T.cols;
+    visualHTML=`<div style="background:#F8F8F8;border-radius:14px;padding:14px;margin-top:10px;display:inline-block;">
+      <div style="display:grid;grid-template-columns:repeat(${cols},52px);gap:8px;" id="s3visual">`;
+    for(let r=0;r<T.rows;r++){
+      for(let c=0;c<T.cols;c++){
+        visualHTML+=`<div class="self-cell" id="s3c${r*cols+c}" style="min-width:52px;min-height:52px;">
+          <div class="sc-icon">🪑</div></div>`;
+      }
+    }
+    visualHTML+=`</div></div>`;
+  }
+
+  cont.innerHTML=`
+  <div class="task-card">
+    <div class="task-title">📋 Soalan ${s3.taskIdx+1} – ${isBasket?'Kumpulan & Ahli':'Baris & Lajur'}</div>
+    <div class="task-instruction">
+      <div class="t-line">
+        ${isBasket
+          ?`<span class="t-icon">🧺</span> Ada <span class="t-big">${T.groups}</span> bakul.`
+          :`<span class="t-icon">📐</span> Kerusi dalam <span class="t-big">${T.rows}</span> baris.`
+        }
+      </div>
+      <div class="t-line">
+        ${isBasket
+          ?`<span class="t-icon">🦆</span> Setiap bakul ada <span class="t-big">${T.members}</span> itik.`
+          :`<span class="t-icon">🪑</span> Setiap baris ada <span class="t-big">${T.cols}</span> kerusi.`
+        }
+      </div>
+    </div>
+
+    <!-- visual area -->
+    <div style="text-align:center;">
+      ${visualHTML}
+      <div style="margin-top:12px;">
+        <button class="btn bp" style="max-width:300px;" onclick="s3Reveal()">
+          ${isBasket?'🦆 Tunjuk Itik dalam Bakul':'🪑 Tunjuk Kerusi dalam Grid'}
+        </button>
+      </div>
+    </div>
+
+    <!-- question -->
+    <div style="background:#F9F0FF;border-radius:14px;padding:14px;margin-top:16px;text-align:center;">
+      <div style="font-size:1rem;font-weight:700;color:var(--dark);margin-bottom:12px;">❓ ${T.q}</div>
+      <div class="answer-input" style="justify-content:center;" id="s3choices">
+        ${T.choices.map(v=>`<button class="ans-btn" onclick="s3Answer(${v})">${v}</button>`).join('')}
+      </div>
+    </div>
+
+    <!-- result -->
+    <div class="result-row" id="s3result">
+      <span style="font-size:1.8rem">✅</span>
+      <div>
+        <div class="result-eq">${T.eq}</div>
+        <div style="font-size:0.8rem;color:#666;margin-top:3px">Hebat! Kamu faham struktur darab! 🏆</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="s3LoadTask(s3.taskIdx)">🔄 Cuba Semula</button>
+  `;
+}
+
+function s3Reveal(){
+  if(s3.revealed)return;
+  s3.revealed=true;sfx.hi();
+  const T=S3TASKS[s3.taskIdx];
+  const isBasket=T.type==='basket';
+  if(isBasket){
+    for(let g=0;g<T.groups;g++){
+      // Each basket lights up with a long gap between baskets
+      setTimeout(()=>{
+        const cell=document.getElementById('s3c'+g);
+        if(cell){cell.classList.add('revealed');sfx.hi();}
+        const da=document.getElementById('s3d'+g);
+        if(da){
+          da.innerHTML='';
+          for(let i=0;i<T.members;i++){
+            // Long gap between each duck appearing
+            setTimeout(()=>{
+              const d=document.createElement('span');d.className='self-duck';d.textContent='🦆';
+              da.appendChild(d);sfx.count();
+            },i*500); // 500ms per duck
+          }
+        }
+      },g*800); // 800ms per basket
+    }
+  } else {
+    const total=T.rows*T.cols;
+    for(let i=0;i<total;i++){
+      setTimeout(()=>{
+        const cell=document.getElementById('s3c'+i);
+        if(cell)cell.classList.add('revealed');
+        sfx.count();
+      },i*550); // 550ms per seat cell
+    }
+  }
+}
+
+function s3Answer(val){
+  const T=S3TASKS[s3.taskIdx];
+  if(s3.answered)return;
+  const btns=document.querySelectorAll('.ans-btn');
+  if(val===T.ans){
+    s3.answered=true;sfx.correct();spawnFloat('⭐',5);
+    btns.forEach(b=>{if(parseInt(b.textContent)===T.ans)b.classList.add('correct');});
+    document.getElementById('s3result').classList.add('show');
+    if(!s3.doneTasks.includes(s3.taskIdx)){s3.doneTasks.push(s3.taskIdx);}
+    // update nav
+    for(let j=0;j<4;j++){
+      const tn=document.getElementById('tn'+j);
+      tn.className='tnav-btn'+(s3.doneTasks.includes(j)?' done-t':j===s3.taskIdx?' active':'');
+    }
+    // auto-show next if available
+    if(s3.taskIdx<3){
+      setTimeout(()=>{
+        const nb=document.getElementById('s3result');
+        if(nb){
+          const nextBtn=document.createElement('button');
+          nextBtn.className='act-btn ap';nextBtn.style.marginTop='10px';
+          nextBtn.textContent='Soalan Seterusnya ▶';
+          nextBtn.onclick=()=>s3LoadTask(s3.taskIdx+1);
+          nb.parentElement.appendChild(nextBtn);
+        }
+      },600);
+    } else if(s3.doneTasks.length===4){
+      setTimeout(()=>{
+        spawnFloat('🏆',6);spawnFloat('⭐',6);
+      },400);
+    }
+  } else {
+    sfx.wrong();
+    btns.forEach(b=>{if(parseInt(b.textContent)===val){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),500);}});
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+ddInit();
+s1Reset(false);
+s2Build();
+s2PhaseUI(1);
+setInstr('s2','A','Pemain A: Klik mana-mana KERUSI untuk pilih satu baris!');
+setBR('s2btnrow','');
+
+s3LoadTask(0);
+</script>
+</body>
+</html>
